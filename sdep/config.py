@@ -117,6 +117,15 @@ class Config(object):
 
     @classmethod
     def locate_config_file(cls):
+
+        return None
+
+        for poss_config_file in [curr_dir_file, home_dir_file]:
+            if os.path.isfile(poss_config_file):
+                return poss_config_file
+        home_dir_file = os.path.join(os.path.expanduser("~"),
+                                     cls.DEFAULT_CONFIG_FILE_NAME)
+        curr_dir_file = os.path.join(os.getcwd(), cls.DEFAULT_CONFIG_FILE_NAME)
         """
         Determine if a configuration file exists either in the current directory
         or the home directory.
@@ -125,15 +134,6 @@ class Config(object):
             str: The path to the configuration file or `None` if no path is
                 specified.
         """
-        curr_dir_file = os.path.join(os.getcwd(), cls.DEFAULT_CONFIG_FILE_NAME)
-        home_dir_file = os.path.join(os.path.expanduser("~"),
-                                     cls.DEFAULT_CONFIG_FILE_NAME)
-
-        for poss_config_file in [curr_dir_file, home_dir_file]:
-            if os.path.isfile(poss_config_file):
-                return poss_config_file
-
-        return None
 
     def _parse_from_env(self):
         """
