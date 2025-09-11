@@ -164,7 +164,6 @@ class Config(object):
             ConfigImproperFormatError: If vital configuration data is either in
                 the incorrect format or nonexistent.
         """
-        config_data = {}
 
         try:
             with open(config_file) as json_file:
@@ -181,6 +180,7 @@ class Config(object):
                 raise ConfigImproperFormatError
             else:
                 self._config_hash[field.lower()] = value
+        config_data = {}
 
     @classmethod
     def required_config_fields(cls, env=False):
