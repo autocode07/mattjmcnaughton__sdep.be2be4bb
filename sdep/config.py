@@ -166,12 +166,6 @@ class Config(object):
         """
         config_data = {}
 
-        try:
-            with open(config_file) as json_file:
-                config_data = json.loads(json_file.read())
-        except (IOError, json.JSONDecodeError):
-            raise ConfigImproperFormatError
-
         # @TODO Should a common helper method implement this functionality
         # for both `_parse_from_config_file` and `_parse_from_env`.
         for field in self.required_config_fields(env=False):
