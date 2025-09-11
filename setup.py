@@ -32,8 +32,7 @@ setup(
     # Dependencies for `sdep`.
     install_requires=[
         "boto3>=1.0.0",
-        "click>=6.0",
-        "simplejson>=3.0",
+        "click>=6.0"
     ],
     # Install `sdep` to the user's site-packages directory.
     packages=["sdep"],
