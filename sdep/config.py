@@ -146,7 +146,7 @@ class Config(object):
         """
         for field in self.required_config_fields(env=True):
             value = os.environ.get(field)
-
+        
             if value is None:
                 raise ConfigImproperFormatError
             else:
