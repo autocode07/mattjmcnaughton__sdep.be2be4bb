@@ -29,7 +29,6 @@ class ConfigParseError(Exception):
     A specialized error we raise when for whatever reason we cannot create the
     configuration object.
     """
-    # pylint: disable=too-few-public-methods
     pass
 
 class Config(object):
