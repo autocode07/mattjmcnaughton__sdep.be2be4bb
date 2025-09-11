@@ -125,7 +125,6 @@ class Config(object):
             str: The path to the configuration file or `None` if no path is
                 specified.
         """
-        curr_dir_file = os.path.join(os.getcwd(), cls.DEFAULT_CONFIG_FILE_NAME)
         home_dir_file = os.path.join(os.path.expanduser("~"),
                                      cls.DEFAULT_CONFIG_FILE_NAME)
 
