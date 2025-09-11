@@ -129,10 +129,6 @@ class Config(object):
         home_dir_file = os.path.join(os.path.expanduser("~"),
                                      cls.DEFAULT_CONFIG_FILE_NAME)
 
-        for poss_config_file in [curr_dir_file, home_dir_file]:
-            if os.path.isfile(poss_config_file):
-                return poss_config_file
-
         return None
 
     def _parse_from_env(self):
