@@ -32,7 +32,7 @@ class ConfigParseError(Exception):
     # pylint: disable=too-few-public-methods
     pass
 
-class Config(object):
+class Config():
     """
     A class for controlling the configuration of an `sdep` instance.
 
@@ -66,6 +66,26 @@ class Config(object):
     SITE_DIR_FIELD = "site_dir"
     DOMAIN_FIELD = "domain"
 
+    @classmethod
+    def locate_config_file(cls):
+        """
+        Determine if a configuration file exists either in the current directory
+        or the home directory.
+
+        Returns:
+            str: The path to the configuration file or `None` if no path is
+                specified.
+        """
+        curr_dir_file = os.path.join(os.getcwd(), cls.DEFAULT_CONFIG_FILE_NAME)
+        home_dir_file = os.path.join(os.path.expanduser("~"),
+                                     cls.DEFAULT_CONFIG_FILE_NAME)
+
+        for poss_config_file in [curr_dir_file, home_dir_file]:
+            if os.path.isfile(poss_config_file):
+                return poss_config_file
+
+        return None
+
     def __init__(self, config_file=None, test_mode=False):
         # @TODO I wonder if it would make more sense for the `Config` class to
         # inherit from `Hash`, and then we wouldn't need to define
@@ -90,50 +110,25 @@ class Config(object):
             except (ConfigFileDoesNotExistError, ConfigImproperFormatError):
                 raise ConfigParseError
 
-    def get(self, field):
+    @staticmethod
+    def optional_config_fields(env=False):
         """
-        Get a configuration value for the specified field. This is the ONLY way
-        we should be inquiring about configuration values.
+        Return the optinal configuration fields either in `snake_case` or in all
+        upper-case `snake_case`, depending on whether the `env` flag is set.
 
         Args:
-            field (str): The field for which we want the configuration value.
+            env (bool): A boolean flag indicating what capitalization we should
+                use when returning the fields.
 
         Returns:
-            str: The value for the specified field or `None` if the value has no
-            specified configuration.
+            [str]: A list of optional configuration fields.
         """
-        return self._config_hash.get(field)
+        optional_fields = []
 
-    def put(self, field, value):
-        """
-        Insert a `value` for the specified configuration `field`. If the given
-        `field` already has a value, we will overwrite it with `value`.
-
-        Args:
-            field (str): The configuration field.
-            value (object): The value for said field.
-        """
-        self._config_hash[field] = value
-
-    @classmethod
-    def locate_config_file(cls):
-        """
-        Determine if a configuration file exists either in the current directory
-        or the home directory.
-
-        Returns:
-            str: The path to the configuration file or `None` if no path is
-                specified.
-        """
-        curr_dir_file = os.path.join(os.getcwd(), cls.DEFAULT_CONFIG_FILE_NAME)
-        home_dir_file = os.path.join(os.path.expanduser("~"),
-                                     cls.DEFAULT_CONFIG_FILE_NAME)
-
-        for poss_config_file in [curr_dir_file, home_dir_file]:
-            if os.path.isfile(poss_config_file):
-                return poss_config_file
-
-        return None
+        if env:
+            return [field.upper() for field in optional_fields]
+        else:
+            return optional_fields
 
     def _parse_from_env(self):
         """
@@ -182,6 +177,45 @@ class Config(object):
             else:
                 self._config_hash[field.lower()] = value
 
+    def _prepopulate_config(self):
+        """
+        Prepopulate this instance of `Config` with sensible default values which
+        we can use when testing.
+        """
+        # @TODO Determine a better method for automatically including all
+        # `required` variables.
+        self._config_hash = {
+            self.AWS_ACCESS_KEY_ID_FIELD: "MY_ACCESS_KEY",
+            self.AWS_SECRET_ACCESS_KEY_FIELD: "MY_SECRET_KEY",
+            self.SITE_DIR_FIELD: "./static",
+            self.DOMAIN_FIELD: "sdep-test.com"
+        }
+
+    def get(self, field):
+        """
+        Get a configuration value for the specified field. This is the ONLY way
+        we should be inquiring about configuration values.
+
+        Args:
+            field (str): The field for which we want the configuration value.
+
+        Returns:
+            str: The value for the specified field or `None` if the value has no
+            specified configuration.
+        """
+        return self._config_hash.get(field)
+
+    def put(self, field, value):
+        """
+        Insert a `value` for the specified configuration `field`. If the given
+        `field` already has a value, we will overwrite it with `value`.
+
+        Args:
+            field (str): The configuration field.
+            value (object): The value for said field.
+        """
+        self._config_hash[field] = value
+
     @classmethod
     def required_config_fields(cls, env=False):
         """
@@ -206,37 +240,3 @@ class Config(object):
             return [field.upper() for field in required_fields]
         else:
             return required_fields
-
-    @staticmethod
-    def optional_config_fields(env=False):
-        """
-        Return the optinal configuration fields either in `snake_case` or in all
-        upper-case `snake_case`, depending on whether the `env` flag is set.
-
-        Args:
-            env (bool): A boolean flag indicating what capitalization we should
-                use when returning the fields.
-
-        Returns:
-            [str]: A list of optional configuration fields.
-        """
-        optional_fields = []
-
-        if env:
-            return [field.upper() for field in optional_fields]
-        else:
-            return optional_fields
-
-    def _prepopulate_config(self):
-        """
-        Prepopulate this instance of `Config` with sensible default values which
-        we can use when testing.
-        """
-        # @TODO Determine a better method for automatically including all
-        # `required` variables.
-        self._config_hash = {
-            self.AWS_ACCESS_KEY_ID_FIELD: "MY_ACCESS_KEY",
-            self.AWS_SECRET_ACCESS_KEY_FIELD: "MY_SECRET_KEY",
-            self.SITE_DIR_FIELD: "./static",
-            self.DOMAIN_FIELD: "sdep-test.com"
-        }
