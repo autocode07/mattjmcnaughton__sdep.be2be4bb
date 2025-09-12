@@ -29,7 +29,6 @@ class ConfigParseError(Exception):
     A specialized error we raise when for whatever reason we cannot create the
     configuration object.
     """
-    # pylint: disable=too-few-public-methods
     pass
 
 class Config(object):
@@ -164,23 +163,27 @@ class Config(object):
             ConfigImproperFormatError: If vital configuration data is either in
                 the incorrect format or nonexistent.
         """
-        config_data = {}
-
+        if not os.path.isfile(config_file):
+            raise ConfigImproperFormatError
+    
         try:
-            with open(config_file) as json_file:
-                config_data = json.loads(json_file.read())
+            with open(config_file, 'r') as f:
+                config_data = json.load(f)
         except (IOError, json.JSONDecodeError):
             raise ConfigImproperFormatError
-
-        # @TODO Should a common helper method implement this functionality
-        # for both `_parse_from_config_file` and `_parse_from_env`.
-        for field in self.required_config_fields(env=False):
-            value = config_data.get(field)
-
-            if value is None:
+    
+        # Validate that all required fields are present
+        required_fields = self.required_config_fields()
+        for field in required_fields:
+            if field not in config_data or config_data[field] is None:
                 raise ConfigImproperFormatError
-            else:
-                self._config_hash[field.lower()] = value
+            self._config_hash[field] = config_data[field]
+    
+        # Also include any optional fields that are present
+        optional_fields = self.optional_config_fields()
+        for field in optional_fields:
+            if field in config_data and config_data[field] is not None:
+                self._config_hash[field] = config_data[field]
 
     @classmethod
     def required_config_fields(cls, env=False):
