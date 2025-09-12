@@ -146,7 +146,7 @@ class Config(object):
         """
         for field in self.required_config_fields(env=True):
             value = os.environ.get(field)
-
+        
             if value is None:
                 raise ConfigImproperFormatError
             else:
@@ -232,11 +232,7 @@ class Config(object):
         Prepopulate this instance of `Config` with sensible default values which
         we can use when testing.
         """
-        # @TODO Determine a better method for automatically including all
-        # `required` variables.
-        self._config_hash = {
-            self.AWS_ACCESS_KEY_ID_FIELD: "MY_ACCESS_KEY",
-            self.AWS_SECRET_ACCESS_KEY_FIELD: "MY_SECRET_KEY",
-            self.SITE_DIR_FIELD: "./static",
-            self.DOMAIN_FIELD: "sdep-test.com"
-        }
+        self._config_hash[self.AWS_ACCESS_KEY_ID_FIELD] = "test_access_key_id"
+        self._config_hash[self.AWS_SECRET_ACCESS_KEY_FIELD] = "test_secret_access_key"
+        self._config_hash[self.SITE_DIR_FIELD] = "/tmp/test_site"
+        self._config_hash[self.DOMAIN_FIELD] = "test.example.com"
