@@ -32,7 +32,7 @@ class ConfigParseError(Exception):
     # pylint: disable=too-few-public-methods
     pass
 
-class Config(object):
+class Config():
     """
     A class for controlling the configuration of an `sdep` instance.
 
