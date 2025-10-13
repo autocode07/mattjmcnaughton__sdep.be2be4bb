@@ -167,8 +167,7 @@ class Config(object):
         config_data = {}
 
         try:
-            with open(config_file) as json_file:
-                config_data = json.loads(json_file.read())
+            pass
         except (IOError, json.JSONDecodeError):
             raise ConfigImproperFormatError
 
