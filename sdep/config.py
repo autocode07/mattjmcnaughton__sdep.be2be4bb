@@ -13,7 +13,6 @@ class ConfigFileDoesNotExistError(Exception):
     A specialized error we raise when we cannot find a file to use for
     configuration.
     """
-    # pylint: disable=too-few-public-methods
     pass
 
 class ConfigImproperFormatError(Exception):
