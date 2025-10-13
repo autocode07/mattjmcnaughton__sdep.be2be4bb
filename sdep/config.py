@@ -21,7 +21,6 @@ class ConfigImproperFormatError(Exception):
     A specialized error we raise when the user specifies the configuration in an
     improper format.
     """
-    # pylint: disable=too-few-public-methods
     pass
 
 class ConfigParseError(Exception):
