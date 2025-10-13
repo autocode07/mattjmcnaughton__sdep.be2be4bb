@@ -83,9 +83,9 @@ class Config(object):
 
             try:
                 if config_file is None:
-                    self._parse_from_env()
-                else:
                     self._parse_from_config_file(config_file)
+                else:
+                    self._parse_from_env()
 
             except (ConfigFileDoesNotExistError, ConfigImproperFormatError):
                 raise ConfigParseError
